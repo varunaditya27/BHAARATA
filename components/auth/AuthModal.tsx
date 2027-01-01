@@ -9,9 +9,9 @@ import { createClient } from "@/lib/supabase/client";
 
 type Mode = "signin" | "signup" | "reset";
 
-export function AuthModal({ initialUser }: { initialUser: User | null }) {
+export function AuthModal({ initialUser, enabled }: { initialUser: User | null; enabled: boolean }) {
   const router = useRouter();
-  const supabase = useMemo(() => createClient(), []);
+  const supabase = useMemo(() => enabled ? createClient() : null, [enabled]);
   const [user, setUser] = useState<User | null>(initialUser);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("signin");
