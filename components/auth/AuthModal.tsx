@@ -143,6 +143,8 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   if (!enabled || !supabase) return null;
 
   const displayName = user?.user_metadata?.full_name?.trim() || user?.user_metadata?.name?.trim() || user?.email?.split("@")[0] || "Account";
+  const passwordScore = [password.length >= 8, /[A-Z]/.test(password) && /[a-z]/.test(password), /\\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
+  const passwordStrength = passwordScore <= 1 ? "Getting started" : passwordScore === 2 ? "Fair" : passwordScore === 3 ? "Good" : "Strong";
 
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
@@ -156,7 +158,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-territory-selected/50 font-display text-[10px] leading-none text-territory-selected">
               {displayName.charAt(0).toUpperCase()}
             </span>
-            <span className="max-w-24 truncate font-mono text-[10px] text-ink sm:max-w-32">
+            <span className="max-w-24 truncate font-sans text-xs font-medium text-ink sm:max-w-32">
               {displayName.split(" ")[0]}
             </span>
           </div>
@@ -175,7 +177,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
         <Dialog.Trigger asChild>
           <button
             type="button"
-            className="flex h-9 items-center gap-2 border border-ink/25 px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-territory-selected hover:bg-territory-selected/5"
+            className="flex h-9 items-center gap-2 border border-ink/25 px-3 font-sans text-xs font-semibold text-ink transition-colors hover:border-territory-selected hover:bg-territory-selected/5"
           >
             <UserRound size={14} strokeWidth={1.7} />
             <span className="hidden sm:inline">Sign in</span>
@@ -205,14 +207,21 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
                   <circle cx="235" cy="175" r="58" fill="none" stroke="#86d3ec" strokeWidth="0.8" />
                   <path d="M235 70V280M130 175H340" stroke="#86d3ec" strokeWidth="0.7" />
                   <path d="M235 160L247 175L235 190L223 175Z" fill="#d42b12" stroke="#d42b12" />
+                  <path d="M-30 390 C65 330 92 430 166 350 S260 260 390 300" fill="none" stroke="#86d3ec" strokeWidth="2" strokeDasharray="18 420" strokeLinecap="round">
+                    <animate attributeName="stroke-dashoffset" values="438;0" dur="9s" repeatCount="indefinite" />
+                  </path>
+                  <circle cx="235" cy="175" r="7" fill="none" stroke="#d42b12" strokeWidth="1.2">
+                    <animate attributeName="r" values="7;15;7" dur="3.8s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.75;0;0.75" dur="3.8s" repeatCount="indefinite" />
+                  </circle>
                 </svg>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-water">BHĀRATA / ACCOUNT</p>
+                <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-water">BHĀRATA / ACCOUNT</p>
                 <span className="h-2 w-2 rotate-45 bg-territory" aria-hidden />
               </div>
               <div className="mt-7 md:mt-0">
-                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-paper/55">An atlas of the subcontinent</p>
+                <p className="font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-paper/65">An atlas of the subcontinent</p>
                 <p className="mt-3 max-w-[13ch] font-display text-[2.45rem] leading-[0.98] tracking-[-0.035em] sm:text-[2.8rem]">
                   History,<br />held in place.
                 </p>
@@ -221,15 +230,15 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
                 </p>
               </div>
               <div className="mt-7 flex items-end justify-between border-t border-paper/20 pt-3 md:mt-10">
-                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/55">600–1700 CE</span>
-                <span className="font-mono text-[9px] tabular-nums text-paper/55">BH · 01 / 17</span>
+                <span className="font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-paper/65">600–1700 CE</span>
+                <span className="font-sans text-[10px] tabular-nums text-paper/65">BH · 01 / 17</span>
               </div>
             </aside>
 
             <section className="relative p-5 sm:p-8 md:p-10">
               <div className="mb-8 flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-territory-selected">
+                  <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-territory-selected">
                     {mode === "signin" ? "Good to have you back" : mode === "signup" ? "Begin your record" : "Account recovery"}
                   </p>
                   <Dialog.Title className="mt-2 font-display text-[2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.35rem]">
@@ -254,9 +263,10 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
               <form onSubmit={handleSubmit} className="space-y-[18px]">
                 {mode === "signup" && (
                   <label className="block">
-                    <span className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted">Your name</span>
+                    <span className="mb-2 block font-sans text-xs font-semibold tracking-wide text-ink">Your name</span>
                     <input
                       type="text"
+                      autoFocus
                       autoComplete="name"
                       required
                       minLength={2}
@@ -269,9 +279,10 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
                   </label>
                 )}
                 <label className="block">
-                  <span className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted">Email address</span>
+                  <span className="mb-2 block font-sans text-xs font-semibold tracking-wide text-ink">Email address</span>
                   <input
                     type="email"
+                    autoFocus={mode !== "signup"}
                     autoComplete="email"
                     required
                     maxLength={254}
@@ -284,7 +295,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
 
                 {mode !== "reset" && (
                   <label className="block">
-                    <span className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted">Password</span>
+                    <span className="mb-2 block font-sans text-xs font-semibold tracking-wide text-ink">Password</span>
                     <span className="relative block">
                       <input
                         type={showPassword ? "text" : "password"}
@@ -305,6 +316,19 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </span>
+                    {mode === "signup" && password.length > 0 && (
+                      <div className="mt-2.5" aria-live="polite">
+                        <div className="flex gap-1" aria-label={`Password strength: ${passwordStrength}`}>
+                          {[0, 1, 2, 3].map((step) => (
+                            <span key={step} className={`h-1 flex-1 transition-colors ${step < passwordScore ? passwordScore < 2 ? "bg-territory-selected" : passwordScore < 4 ? "bg-water-deep" : "bg-ink" : "bg-border"}`} />
+                          ))}
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-ink-muted">
+                          <span>{passwordStrength}</span>
+                          <span>Mix letters, numbers and symbols</span>
+                        </div>
+                      </div>
+                    )}
                   </label>
                 )}
 
@@ -318,14 +342,14 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
                 <button
                   type="submit"
                   disabled={busy}
-                  className="group flex h-[52px] w-full items-center justify-between bg-ink px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-paper transition-colors hover:bg-territory-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-territory-selected disabled:cursor-wait disabled:opacity-60"
+                  className="group flex h-[52px] w-full items-center justify-between bg-ink px-4 font-sans text-sm font-semibold tracking-wide text-paper transition-colors hover:bg-territory-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-territory-selected disabled:cursor-wait disabled:opacity-60"
                 >
                   <span>{busy ? "Please wait…" : mode === "signin" ? "Enter the atlas" : mode === "signup" ? "Create account" : "Send reset link"}</span>
                   {busy ? <LoaderCircle size={15} className="animate-spin" /> : <ArrowUpRight size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
                 </button>
               </form>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-3 border-t border-border pt-4 font-mono text-[9px] uppercase tracking-[0.1em]">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-3 border-t border-border pt-4 font-sans text-xs font-medium">
                 {mode === "signin" ? (
                   <>
                     <button type="button" onClick={() => switchMode("reset")} className="text-ink-muted underline decoration-border underline-offset-4 transition-colors hover:text-ink">Forgot password?</button>
@@ -335,8 +359,8 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
                   <button type="button" onClick={() => switchMode("signin")} className="text-ink-muted underline decoration-border underline-offset-4 transition-colors hover:text-ink">← Back to sign in</button>
                 )}
               </div>
-              <p className="mt-5 text-[10px] leading-relaxed text-ink-soft">
-                Secure account access, powered by Supabase. Your password is never stored by BHĀRATA.
+              <p className="mt-5 text-xs leading-relaxed text-ink-muted">
+                Your account keeps your place in the atlas. Authentication is securely managed by Supabase.
               </p>
             </section>
           </div>
