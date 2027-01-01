@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Colophon } from "@/components/layout/Colophon";
 import { AtlasDataProvider } from "@/components/layout/AtlasDataProvider";
 import { getAtlasData } from "@/lib/data/atlas-server";
-import { GlobalNav } from "@/components/layout/GlobalNav";
+import { GlobalNav } from "@/components/layout/GlobalNav";\nimport { createClient as createSupabaseServerClient } from "@/lib/supabase/server";\nimport type { User } from "@supabase/supabase-js";
 import { PageAudio } from "@/components/audio/PageAudio";
 import { PageTransitions } from "@/components/layout/PageTransitions";
 import { fontVariables } from "@/lib/fonts";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const data = await getAtlasData();
+  const data = await getAtlasData();\n  const authEnabled = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);\n  let user: User | null = null;\n  if (authEnabled) {\n    const supabase = await createSupabaseServerClient();\n    const { data: authData } = await supabase.auth.getUser();\n    user = authData.user;\n  }
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-paper text-ink">
@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <PageTransitions />
         <div aria-hidden className="bh-scroll-line" />
         <AtlasDataProvider data={data}>
-        <GlobalNav />
+        <GlobalNav initialUser={user} authEnabled={authEnabled} />
         <main id="main" className="flex-1">{children}</main>
         <Colophon />
         </AtlasDataProvider>
