@@ -19,15 +19,17 @@ export default function ResetPasswordPage() {
     if (password !== confirm) return setError("The passwords do not match.");
     setBusy(true);
     setError("");
-    const supabase = createClient();
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (updateError) {
-      setError(updateError.message);
-      return;
+    try {
+      const supabase = createClient();
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      await supabase.auth.signOut();
+      router.replace("/?password_updated=1");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not update your password. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    await supabase.auth.signOut();
-    router.replace("/?password_updated=1");
   }
 
   return (
