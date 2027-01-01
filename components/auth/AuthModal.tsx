@@ -15,6 +15,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   const [user, setUser] = useState<User | null>(initialUser);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("signin");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -69,7 +70,10 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
         const { data, error } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/` },
+          options: {
+            data: { full_name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+          },
         });
         if (error) throw error;
 
@@ -120,12 +124,14 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
 
   if (!enabled || !supabase) return null;
 
+  const displayName = user?.user_metadata?.full_name?.trim() || user?.user_metadata?.name?.trim() || user?.email?.split("@")[0] || "Account";
+
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       {user ? (
         <div className="flex items-center gap-2">
           <span className="hidden max-w-36 truncate font-mono text-[10px] text-ink-muted sm:block" title={user.email ?? undefined}>
-            {user.email}
+            {displayName}
           </span>
           <button
             type="button"
@@ -179,6 +185,22 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === "signup" && (
+              <label className="block">
+                <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">Your name</span>
+                <input
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="How should we address you?"
+                  className="h-12 w-full border border-border bg-paper-raised px-3 font-sans text-sm text-ink outline-none transition-colors placeholder:text-ink-soft focus:border-territory-selected"
+                />
+              </label>
+            )}
             <label className="block">
               <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">Email address</span>
               <input
