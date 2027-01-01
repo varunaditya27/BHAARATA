@@ -42,6 +42,18 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    const unauthorized = NextResponse.json(
+      { error: "Authentication required" },
+      { status: 401 },
+    );
+    response.cookies.getAll().forEach((cookie) => {
+      unauthorized.cookies.set(cookie);
+    });
+    unauthorized.headers.set("Cache-Control", "private, no-store");
+    return unauthorized;
+  }
+
   const destination = new URL("/", request.url);
   destination.searchParams.set("auth", "required");
   destination.searchParams.set(
