@@ -130,9 +130,18 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       {user ? (
         <div className="flex items-center gap-2">
-          <span className="hidden max-w-36 truncate font-mono text-[10px] text-ink-muted sm:block" title={user.email ?? undefined}>
-            {displayName}
-          </span>
+          <div
+            className="flex h-9 items-center gap-2 border border-border bg-paper-raised px-2.5 text-ink"
+            title={user.email ?? undefined}
+            aria-label={`Signed in as ${displayName}`}
+          >
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-territory-selected/50 font-display text-[10px] leading-none text-territory-selected">
+              {displayName.charAt(0).toUpperCase()}
+            </span>
+            <span className="max-w-24 truncate font-mono text-[10px] text-ink sm:max-w-32">
+              {displayName.split(" ")[0]}
+            </span>
+          </div>
           <button
             type="button"
             onClick={signOut}
