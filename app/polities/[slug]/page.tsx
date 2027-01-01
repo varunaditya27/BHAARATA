@@ -10,6 +10,7 @@ import { contemporariesOf } from "@/components/entity/contemporaries";
 import { KingdomLifespan } from "@/components/entity/KingdomLifespan";
 import { RisingTitle } from "@/components/entity/RisingTitle";
 import { RulerPortrait } from "@/components/entity/RulerPortrait";
+import { SourceLinks } from "@/components/entity/SourceLinks";
 import type { ImageKey } from "@/lib/domain/types";
 import { getAtlasData } from "@/lib/data/atlas-server";
 import { atlasAccess } from "@/lib/data/atlas-data";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/polities/[slug]">
 
 export default async function PolityPage({ params }: PageProps<"/polities/[slug]">) {
   const data = await getAtlasData();
-  const { evidence: evidenceData, events, places, polities, images } = data;
+  const { evidence: evidenceData, events, places, polities, images, sources } = data;
   const { getPolityBySlug, getRulersForPolity } = atlasAccess(data);
   const { slug } = await params;
   const polity = getPolityBySlug(slug);
@@ -344,6 +345,7 @@ export default async function PolityPage({ params }: PageProps<"/polities/[slug]
               ].filter((item) => item.show !== false)}
             />
           </div>
+          <SourceLinks provenance={polity.provenance} sources={sources} />
         </div>
       </div>
     </>
