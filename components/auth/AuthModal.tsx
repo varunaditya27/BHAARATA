@@ -143,7 +143,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   if (!enabled || !supabase) return null;
 
   const displayName = user?.user_metadata?.full_name?.trim() || user?.user_metadata?.name?.trim() || user?.email?.split("@")[0] || "Account";
-  const passwordScore = [password.length >= 8, /[A-Z]/.test(password) && /[a-z]/.test(password), /\\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
+  const passwordScore = [password.length >= 8, /[A-Z]/.test(password) && /[a-z]/.test(password), /\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
   const passwordStrength = passwordScore <= 1 ? "Getting started" : passwordScore === 2 ? "Fair" : passwordScore === 3 ? "Good" : "Strong";
 
   return (
