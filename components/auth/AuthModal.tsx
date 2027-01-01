@@ -102,15 +102,20 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   async function signOut() {
     if (!supabase) return;
     setBusy(true);
-    const { error } = await supabase.auth.signOut();
-    setBusy(false);
-    if (error) {
-      setMessage({ kind: "error", text: error.message });
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setUser(null);
+      router.refresh();
+    } catch (error) {
+      setMessage({
+        kind: "error",
+        text: error instanceof Error ? error.message : "Could not sign out. Please try again.",
+      });
       setOpen(true);
-      return;
+    } finally {
+      setBusy(false);
     }
-    setUser(null);
-    router.refresh();
   }
 
   if (!enabled || !supabase) return null;
