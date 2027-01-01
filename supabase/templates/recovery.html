@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reset your BHĀRATA password</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f3efe6;color:#24231f;font-family:Georgia,'Times New Roman',serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f3efe6;padding:36px 16px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background-color:#fbf9f4;border:1px solid #d8d1c4;">
+          <tr><td style="padding:30px 34px 22px;border-bottom:1px solid #d8d1c4;">
+            <p style="margin:0;color:#766c5d;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;">BHĀRATA</p>
+            <h1 style="margin:22px 0 8px;font-size:30px;line-height:1.15;font-weight:normal;color:#24231f;">Reset your password</h1>
+            <p style="margin:0;color:#766c5d;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;">Account access · Password recovery</p>
+          </td></tr>
+          <tr><td style="padding:28px 34px 34px;">
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.7;">We received a request to reset the password for your BHĀRATA account.</p>
+            <p style="margin:0 0 26px;font-size:16px;line-height:1.7;">Use the button below to choose a new password. If you didn't request this, you can safely ignore this email. Your current password will remain unchanged.</p>
+            <table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="background-color:#292820;">
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 22px;color:#fbf9f4;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;">Reset password</a>
+            </td></tr></table>
+            <p style="margin:26px 0 0;color:#766c5d;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;">This link is personal and can only be used once. For your security, don't share it with anyone.</p>
+            <p style="margin:18px 0 0;color:#766c5d;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;">If the button doesn't work, copy and paste this URL into your browser:<br /><a href="{{ .ConfirmationURL }}" style="color:#725a35;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+          </td></tr>
+          <tr><td style="padding:18px 34px;border-top:1px solid #d8d1c4;">
+            <p style="margin:0;color:#8a8173;font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.6;letter-spacing:1px;text-transform:uppercase;">An atlas of the Indian subcontinent · 600–1700</p>
+          </td></tr>
+        </table>
+        <p style="margin:16px 0 0;color:#8a8173;font-family:Arial,Helvetica,sans-serif;font-size:11px;">You received this email because a password reset was requested for your account.</p>
+      </td></tr>
+    </table>
+  </body>
+</html>
