@@ -21,6 +21,20 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [redirectTo, setRedirectTo] = useState("/");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth") !== "required") return;
+
+    const requestedPath = params.get("next");
+    const safePath =
+      requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//")
+        ? requestedPath
+        : "/";
+    setRedirectTo(safePath);
+    setOpen(true);
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -72,7 +86,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
           password,
           options: {
             data: { full_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
           },
         });
         if (error) throw error;
