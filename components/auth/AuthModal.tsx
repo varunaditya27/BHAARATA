@@ -29,12 +29,13 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
     return () => subscription.unsubscribe();
   }, [supabase]);
 
-  useEffect(() => {
-    if (!open) {
+  function handleOpenChange(nextOpen: boolean) {
+    setOpen(nextOpen);
+    if (!nextOpen) {
       setMessage(null);
       setPassword("");
     }
-  }, [open]);
+  }
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -115,7 +116,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   if (!enabled || !supabase) return null;
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       {user ? (
         <div className="flex items-center gap-2">
           <span className="hidden max-w-36 truncate font-mono text-[10px] text-ink-muted sm:block" title={user.email ?? undefined}>
