@@ -26,9 +26,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const authEnabled = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   let user: User | null = null;
   if (authEnabled) {
-    const supabase = await createSupabaseServerClient();
-    const { data: authData } = await supabase.auth.getUser();
-    user = authData.user;
+    try {
+      const supabase = await createSupabaseServerClient();
+      const { data: authData } = await supabase.auth.getUser();
+      user = authData.user;
+    } catch {
+      // Authentication should never take the public atlas offline.
+      user = null;
+    }
   }
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
