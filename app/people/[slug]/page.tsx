@@ -7,6 +7,7 @@ import { InkName } from "@/components/entity/InkName";
 import { KingdomEmblem } from "@/components/entity/KingdomEmblem";
 import { RisingTitle } from "@/components/entity/RisingTitle";
 import { RulerPortrait } from "@/components/entity/RulerPortrait";
+import { SourceLinks } from "@/components/entity/SourceLinks";
 import type { ImageKey } from "@/lib/domain/types";
 import { getAtlasData } from "@/lib/data/atlas-server";
 import { atlasAccess } from "@/lib/data/atlas-data";
@@ -25,7 +26,7 @@ const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) =>
 
 export default async function PersonPage({ params }: PageProps<"/people/[slug]">) {
   const data = await getAtlasData();
-  const { people, images } = data;
+  const { people, images, sources } = data;
   const { getPolityById, milestones: events } = atlasAccess(data);
   const { slug } = await params;
   const person = people.find((p) => p.slug === slug);
@@ -170,6 +171,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[slug]">
             </section>
           </aside>
         </div>
+        <SourceLinks provenance={person.provenance} sources={sources} />
       </div>
       </div>
     </>
