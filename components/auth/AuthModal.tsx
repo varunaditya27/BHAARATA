@@ -22,6 +22,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
 
   useEffect(() => {
+    if (!supabase) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
@@ -48,6 +49,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
     setMessage(null);
 
     try {
+      if (!supabase) throw new Error("Authentication is not configured yet.");
       const normalizedEmail = email.trim().toLowerCase();
 
       if (mode === "signin") {
@@ -97,6 +99,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   }
 
   async function signOut() {
+    if (!supabase) return;
     setBusy(true);
     const { error } = await supabase.auth.signOut();
     setBusy(false);
@@ -108,6 +111,8 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
     setUser(null);
     router.refresh();
   }
+
+  if (!enabled || !supabase) return null;
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
