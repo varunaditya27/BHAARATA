@@ -75,6 +75,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
         });
         if (error) throw error;
         setOpen(false);
+        router.replace(redirectTo);
         router.refresh();
         return;
       }
@@ -93,6 +94,7 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
 
         if (data.session) {
           setOpen(false);
+          router.replace(redirectTo);
           router.refresh();
         } else {
           setMessage({ kind: "success", text: "Account created. Check your inbox for the confirmation link, then return here to log in." });
