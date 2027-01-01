@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUpRight, Check, Eye, EyeOff, LoaderCircle, LogOut, UserRound, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +11,7 @@ type Mode = "signin" | "signup" | "reset";
 
 export function AuthModal({ initialUser, enabled }: { initialUser: User | null; enabled: boolean }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const supabase = useMemo(() => enabled ? createClient() : null, [enabled]);
   const [user, setUser] = useState<User | null>(initialUser);
   const [open, setOpen] = useState(false);
@@ -24,17 +25,18 @@ export function AuthModal({ initialUser, enabled }: { initialUser: User | null; 
   const [redirectTo, setRedirectTo] = useState("/");
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("auth") !== "required") return;
+    if (searchParams.get("auth") !== "required") return;
 
-    const requestedPath = params.get("next");
+    const requestedPath = searchParams.get("next");
     const safePath =
       requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//")
         ? requestedPath
         : "/";
     setRedirectTo(safePath);
+    setMode("signin");
+    setMessage(null);
     setOpen(true);
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!supabase) return;
