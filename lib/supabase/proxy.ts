@@ -1,13 +1,18 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const isPublicPath = (pathname: string) =>
+  pathname === "/" ||
+  pathname === "/auth" ||
+  pathname.startsWith("/auth/");
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  // Auth is optional until configured. Keep the public atlas available in local
-  // environments that do not have Supabase credentials.
+  // Keep local development usable before Supabase credentials are configured.
+  // Production must have both variables configured for the guard to activate.
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
@@ -23,11 +28,31 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Refresh and validate the cookie-backed session before downstream rendering.
+  let authenticated = false;
   try {
-    await supabase.auth.getClaims();
+    const { data, error } = await supabase.auth.getClaims();
+    authenticated = !error && Boolean(data?.claims?.sub);
   } catch {
-    // Preserve public browsing if Supabase Auth is temporarily unreachable.
+    // Fail closed for protected routes if Auth cannot validate the session.
+    authenticated = false;
   }
-  return response;
+
+  if (isPublicPath(request.nextUrl.pathname) || authenticated) {
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+
+  const destination = new URL("/", request.url);
+  destination.searchParams.set("auth", "required");
+  destination.searchParams.set(
+    "next",
+    request.nextUrl.pathname + request.nextUrl.search,
+  );
+
+  const redirectResponse = NextResponse.redirect(destination);
+  response.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie);
+  });
+  redirectResponse.headers.set("Cache-Control", "private, no-store");
+  return redirectResponse;
 }
