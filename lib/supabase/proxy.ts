@@ -24,6 +24,10 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Refresh and validate the cookie-backed session before downstream rendering.
-  try {\n    await supabase.auth.getClaims();\n  } catch {\n    // Preserve public browsing if Supabase Auth is temporarily unreachable.\n  }
+  try {
+    await supabase.auth.getClaims();
+  } catch {
+    // Preserve public browsing if Supabase Auth is temporarily unreachable.
+  }
   return response;
 }
