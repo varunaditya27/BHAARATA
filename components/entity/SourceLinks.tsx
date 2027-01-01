@@ -28,9 +28,8 @@ export function SourceLinks({
   provenance: Provenance[];
   sources: Source[];
 }) {
-  const byId = new Map(sources.map((source) => [source.id, source]));
   const linkedSources = provenance
-    .map((entry) => ({ entry, source: byId.get(entry.sourceId) }))
+    .map((entry) => ({ entry, source: sources.find((source) => source.id === entry.sourceId) }))
     .filter((item): item is { entry: Provenance; source: Source } => Boolean(item.source))
     .filter((item, index, all) => all.findIndex((candidate) => candidate.source.id === item.source.id) === index);
 
