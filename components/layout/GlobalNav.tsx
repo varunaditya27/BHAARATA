@@ -2,7 +2,9 @@ import Link from "next/link";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { MobileMenu } from "./MobileMenu";
-import { NavLinks } from "./NavLinks";\nimport { AuthModal } from "@/components/auth/AuthModal";\nimport type { User } from "@supabase/supabase-js";
+import { NavLinks } from "./NavLinks";
+import { AuthModal } from "@/components/auth/AuthModal";
+import type { User } from "@supabase/supabase-js";
 
 const primaryLinks = [
   { href: "/atlas", label: "Atlas" },
@@ -46,7 +48,8 @@ export function GlobalNav({ initialUser, authEnabled }: { initialUser: User | nu
         <NavLinks primary={primaryLinks} secondary={secondaryLinks} />
 
         <div className="flex shrink-0 items-center gap-2">
-          <AuthModal initialUser={initialUser} enabled={authEnabled} />\n          <CommandPalette />
+          <AuthModal initialUser={initialUser} enabled={authEnabled} />
+          <CommandPalette />
           <MobileMenu links={[...primaryLinks, ...secondaryLinks]} />
         </div>
       </div>
