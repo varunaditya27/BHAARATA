@@ -6,6 +6,7 @@ import { Rule } from "@/components/primitives/Rule";
 import { HERO } from "@/lib/hero";
 import { InkName } from "@/components/entity/InkName";
 import { RisingTitle } from "@/components/entity/RisingTitle";
+import { SourceLinks } from "@/components/entity/SourceLinks";
 import type { ImageKey } from "@/lib/domain/types";
 import { getAtlasData } from "@/lib/data/atlas-server";
 import { atlasAccess } from "@/lib/data/atlas-data";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/places/[slug]">) 
 
 export default async function PlacePage({ params }: PageProps<"/places/[slug]">) {
   const data = await getAtlasData();
-  const { events, places, polities, images } = data;
+  const { events, places, polities, images, sources } = data;
   const { getPolityById } = atlasAccess(data);
   const { slug } = await params;
   const place = places.find((p) => p.slug === slug);
@@ -164,6 +165,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[slug]">)
               </Link>
             </section>
           </div>
+          <SourceLinks provenance={place.provenance} sources={sources} />
         </div>
       </div>
     </>
